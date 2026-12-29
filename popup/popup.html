@@ -14,39 +14,46 @@
       <h1>CodeForces Themer</h1>
     </header>
 
-    <section class="themes" aria-label="Theme">
-      <span class="active-pill" id="active-pill" aria-hidden="true"></span>
-      <button class="theme-card" type="button" data-theme="light" aria-pressed="false">
-        <span class="swatch day" aria-hidden="true"></span>
-        <span>Light</span>
-      </button>
-      <button class="theme-card" type="button" data-theme="dark" aria-pressed="true">
-        <span class="swatch night" aria-hidden="true"></span>
-        <span>Dark</span>
-      </button>
-      <button class="theme-card" type="button" data-theme="custom" aria-pressed="false">
-        <span class="swatch custom" aria-hidden="true"></span>
-        <span>Custom</span>
-      </button>
-    </section>
+    <div id="theme-controls" hidden>
+      <section class="themes" aria-label="Theme">
+        <span class="active-pill" id="active-pill" aria-hidden="true"></span>
+        <button class="theme-card" type="button" data-theme="light" aria-pressed="false">
+          <span class="swatch day" aria-hidden="true"></span>
+          <span>Light</span>
+        </button>
+        <button class="theme-card" type="button" data-theme="dark" aria-pressed="true">
+          <span class="swatch night" aria-hidden="true"></span>
+          <span>Dark</span>
+        </button>
+        <button class="theme-card" type="button" data-theme="custom" aria-pressed="false">
+          <span class="swatch custom" aria-hidden="true"></span>
+          <span>Custom</span>
+        </button>
+      </section>
 
-    <section id="custom-panel" class="custom-panel" hidden>
-      <label class="color-row" for="custom-bg">
-        <span>Background</span>
-        <input id="custom-bg" type="color" value="#1a1a1a">
-      </label>
-      <label class="color-row" for="custom-text">
-        <span>Text</span>
-        <input id="custom-text" type="color" value="#e5e5e5">
-      </label>
-      <label class="color-row" for="custom-accent">
-        <span>Accent</span>
-        <input id="custom-accent" type="color" value="#62b7ff">
-      </label>
-      <p id="contrast-warning" class="warning" role="status" aria-live="polite" hidden></p>
-    </section>
+      <section id="custom-panel" class="custom-panel" hidden>
+        <label class="color-row" for="custom-bg">
+          <span>Background</span>
+          <input id="custom-bg" type="color" value="#1a1a1a">
+        </label>
+        <label class="color-row" for="custom-text">
+          <span>Text</span>
+          <input id="custom-text" type="color" value="#e5e5e5">
+        </label>
+        <label class="color-row" for="custom-accent">
+          <span>Accent</span>
+          <input id="custom-accent" type="color" value="#62b7ff">
+        </label>
+        <p id="contrast-warning" class="warning" role="status" aria-live="polite" hidden></p>
+      </section>
 
-    <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+      <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+    </div>
+
+    <section id="not-cf" class="not-cf" hidden>
+      <p>Open Codeforces to change theme.</p>
+      <a class="open-cf-btn" href="https://codeforces.com/" target="_blank" rel="noopener noreferrer">Open Codeforces</a>
+    </section>
 
     <footer class="footer">
       <span class="gift">Small gift for CodeForcers</span>

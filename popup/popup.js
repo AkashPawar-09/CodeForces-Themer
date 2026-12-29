@@ -10,6 +10,8 @@
   });
   const THEME_ORDER = ['light', 'dark', 'custom'];
   const shell = document.getElementById('shell');
+  const controls = document.getElementById('theme-controls');
+  const notCf = document.getElementById('not-cf');
   const activePill = document.getElementById('active-pill');
   const cards = [...document.querySelectorAll('[data-theme]')];
   const panel = document.getElementById('custom-panel');
@@ -135,5 +137,32 @@
     }
     if(changed) render();
   });
-  readSettings();
+  function isCodeforcesUrl(url) {
+    if (!url) return false;
+    try {
+      const { protocol, hostname } = new URL(url);
+      return (protocol === 'https:' || protocol === 'http:') &&
+        (hostname === 'codeforces.com' || hostname === 'www.codeforces.com');
+    } catch {
+      return false;
+    }
+  }
+  async function init() {
+    let onCf = false;
+    try {
+      if (chrome?.tabs?.query) {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        onCf = isCodeforcesUrl(tab?.url);
+      } else {
+        onCf = true;
+      }
+    } catch (error) {
+      console.error('[CodeForces Themer] Could not check active tab.', error);
+      onCf = true;
+    }
+    controls.hidden = !onCf;
+    notCf.hidden = onCf;
+    if (onCf) readSettings();
+  }
+  init();
 })();
