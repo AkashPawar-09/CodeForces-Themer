@@ -53,30 +53,49 @@ Competitive programmers spend **hours** on Codeforces, yet it still has **no nat
 ## How the Repo Works
 
 ```mermaid
+%%{init: {
+  "themeVariables": { "fontSize": "18px" },
+  "flowchart": {
+    "nodeSpacing": 60,
+    "rankSpacing": 80,
+    "padding": 20,
+    "useMaxWidth": false
+  }
+}}%%
 flowchart LR
-    U["User"] --> P["popup/ (UI + Controls)"]
-    P --> S[("chrome.storage.local")]
-    S -- "onChanged" --> C["content/theme.js"]
-    M["manifest.json"] -. "config" .-> P
-    M -. "document_start" .-> C
-    A["assets/ (Icons + Dark Logo)"] --> P
-    A -- "web_accessible" --> C
-    C --> CF["codeforces.com"]
+  U["User"] --> P["popup/ (UI + Controls)"]
+  P --> S[("chrome.storage.local")]
+  S -- "onChanged" --> C["content/theme.js"]
+  M["manifest.json"] -. "config" .-> P
+  M -. "document_start" .-> C
+  A["assets/ (Icons + Dark Logo)"] --> P
+  A -- "web_accessible" --> C
+  C --> CF["codeforces.com"]
 ```
 
 ```mermaid
+%%{init: {
+  "themeVariables": { "fontSize": "17px" },
+  "sequence": {
+    "actorMargin": 80,
+    "boxMargin": 15,
+    "messageMargin": 45,
+    "width": 170,
+    "height": 65,
+    "useMaxWidth": false
+  }
+}}%%
 sequenceDiagram
-    participant User
-    participant Popup
-    participant Storage as "storage.local"
-    participant Script as "theme.js"
-    participant Page as "Codeforces"
-
-    User->>Popup: Pick Light / Dark / Custom
-    Popup->>Popup: Slide active pill & pulse
-    Popup->>Storage: Save preference
-    Storage-->>Script: Trigger onChanged
-    Script->>Page: Circular reveal + apply CSS & logo
+  participant User
+  participant Popup
+  participant Storage as "storage.local"
+  participant Script as "theme.js"
+  participant Page as "Codeforces"
+  User->>Popup: Pick Light / Dark / Custom
+  Popup->>Popup: Slide active pill & pulse
+  Popup->>Storage: Save preference
+  Storage-->>Script: Trigger onChanged
+  Script->>Page: Circular reveal + apply CSS & logo
 ```
 
 ---
@@ -115,4 +134,4 @@ Only `storage` and access to `codeforces.com` — **no accounts, no ads, no anal
 ## Author & License
 
 Made by **Akash Pawar** — *Small gift for CodeForcers.*  
-GitHub: [AkashPawar-09/Codeforces](https://github.com/AkashPawar-09/CodeForces-Themer) · See [LICENSE](LICENSE).
+GitHub: [AkashPawar-09/CodeForces-Themer](https://github.com/AkashPawar-09/CodeForces-Themer) · See [LICENSE](LICENSE).
