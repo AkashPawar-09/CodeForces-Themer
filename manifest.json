@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CodeForces Themer",
-  "version": "7.3.0",
+  "version": "1.1.0",
   "description": "A focused Light, Dark and Custom theme for Codeforces, including code editors.",
   "permissions": [
     "storage"

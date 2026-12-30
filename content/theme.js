@@ -12,12 +12,30 @@
     'img[src*="ny-codeforces-logo" i]'
   ].join(',');
 
+  const VALID_THEMES = ['light', 'dark', 'blossom', 'colorblind', 'custom', 'default'];
   const DEFAULTS = Object.freeze({
     cfTheme: 'dark',
     cfCustomBackground: '#1a1a1a',
     cfCustomText: '#e5e5e5',
     cfCustomAccent: '#62b7ff'
   });
+
+  /* Color-blind safe palette mapping (exact original -> replacement colors). */
+  const CB_COLOR_MAP = [
+    { from: [255, 0, 0],   to: '#0072B2', isYellow: false }, /* Red -> Blue (Wrong Answer, Failed tests) */
+    { from: [0, 128, 0],   to: '#E69F00', isYellow: false }, /* Green -> Orange (Accepted, success) */
+    { from: [255, 255, 0], to: '#882255', isYellow: true  }, /* Yellow -> Purple (Warnings, highlights) */
+    { from: [86, 180, 233],to: '#009E73', isYellow: false }, /* Light Blue -> Teal (Links, active) */
+    { from: [128, 0, 128], to: '#D55E00', isYellow: false }  /* Purple -> Vermilion (Runtime Error, status) */
+  ];
+  const CB_NAME_MAP = {
+    red: [255, 0, 0],
+    green: [0, 128, 0],
+    yellow: [255, 255, 0],
+    purple: [128, 0, 128],
+    skyblue: [86, 180, 233]
+  };
+  const CB_TOLERANCE = 48;
 
   const css = `
     html[data-cft-v72] {
@@ -61,6 +79,59 @@
       --cf-comment:#68778a; --cf-function:#155ca8; --cf-type:#875900;
       --cf-operator:#087c91; --cf-builtin:#b52d45; --cf-error:#b00020;
       --cf-shadow:0 8px 24px rgba(35,55,80,.07);
+    }
+    html[data-cft-v72][data-cf-theme="blossom"] {
+      color-scheme:light dark;
+      --cf-pink-bg:#f237e9;
+      --cf-pink-text:#111827;
+      --cf-pink-accent:#111827;
+      --cf-bg:var(--cf-pink-bg);
+      --cf-surface:color-mix(in srgb,var(--cf-pink-bg),var(--cf-pink-text) 5%);
+      --cf-surface-raised:color-mix(in srgb,var(--cf-pink-bg),var(--cf-pink-text) 9%);
+      --cf-surface-hover:color-mix(in srgb,var(--cf-pink-bg),var(--cf-pink-text) 15%);
+      --cf-text:var(--cf-pink-text);
+      --cf-muted:color-mix(in srgb,var(--cf-pink-text),var(--cf-pink-bg) 24%);
+      --cf-subtle:color-mix(in srgb,var(--cf-pink-text),var(--cf-pink-bg) 38%);
+      --cf-border:color-mix(in srgb,var(--cf-pink-text),var(--cf-pink-bg) 70%);
+      --cf-link:var(--cf-pink-accent); --cf-accent:var(--cf-pink-accent);
+      --cf-code-bg:#ffffff;
+      --cf-code-text:#111827;
+      --cf-code-gutter:#f3f3f3;
+      --cf-selection:#b5d5ff;
+      --cf-test-even-bg:color-mix(in srgb,var(--cf-pink-bg),var(--cf-pink-text) 12%);
+      --cf-lava-bg:color-mix(in srgb,var(--cf-pink-bg),var(--cf-pink-text) 16%);
+      --cf-keyword:#8b35a5; --cf-string:#287a36; --cf-number:#b64b19;
+      --cf-comment:#68778a; --cf-function:#155ca8; --cf-type:#875900;
+      --cf-operator:#087c91; --cf-builtin:#b52d45; --cf-error:#b00020;
+    }
+    html[data-cft-v72][data-cf-theme="colorblind"] {
+      color-scheme:dark;
+      --cf-bg:#1a1a1a;
+      --cf-surface:#1a1a1a;
+      --cf-surface-raised:#272727;
+      --cf-surface-hover:#333333;
+      --cf-text:#e5e5e5;
+      --cf-muted:#b0b0b0;
+      --cf-subtle:#8a8a8a;
+      --cf-border:#333333;
+      --cf-link:#009E73;
+      --cf-accent:#009E73;
+      --cf-code-bg:#141414;
+      --cf-code-text:#e5e5e5;
+      --cf-code-gutter:#202020;
+      --cf-selection:#005f46;
+      --cf-test-even-bg:#404040;
+      --cf-lava-bg:#333333;
+      --cf-keyword:#D55E00;
+      --cf-string:#E69F00;
+      --cf-number:#009E73;
+      --cf-comment:#9aa9ba;
+      --cf-function:#56B4E9;
+      --cf-type:#E69F00;
+      --cf-operator:#009E73;
+      --cf-builtin:#D55E00;
+      --cf-error:#0072B2;
+      --cf-shadow:0 10px 30px rgba(0,0,0,.28);
     }
     html[data-cft-v72][data-cf-theme="custom"] {
       color-scheme:light dark;
@@ -108,6 +179,29 @@
     @keyframes cfThemeReveal {
       from { clip-path:circle(0px at 94% 0%); opacity:.85; }
       to { clip-path:circle(160vmax at 94% 0%); opacity:1; }
+    }
+    /* Mode 3 (Pink Blossom): non-blocking 3-second GPU center-outward wave */
+    .cf-blossom-wave {
+      position:fixed;
+      left:50%;
+      top:50%;
+      width:100vmax;
+      height:100vmax;
+      margin-left:-50vmax;
+      margin-top:-50vmax;
+      border-radius:50%;
+      pointer-events:none;
+      z-index:2147483647;
+      background:radial-gradient(circle,#ff9bf8 0%,#f237e9 48%,rgba(242,55,233,0) 72%);
+      transform:scale(0);
+      opacity:.82;
+      will-change:transform,opacity;
+      animation:cfBlossomWave 3s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    @keyframes cfBlossomWave {
+      0% { transform:scale(0); opacity:.85; }
+      55% { transform:scale(1.85); opacity:.42; }
+      100% { transform:scale(2.8); opacity:0; }
     }
 
     /* Theme the actual Codeforces layout surfaces without changing geometry. */
@@ -209,6 +303,53 @@
     html[data-cft-v72] .link {color:var(--cf-link)!important;}
     html[data-cft-v72] a:hover, html[data-cft-v72] a:focus,
     html[data-cft-v72] .link:hover {color:var(--cf-accent)!important;}
+
+    /* Mode 4 (Color Blind): semantic palette overrides for Codeforces statuses, verdicts, warnings & ratings. */
+    html[data-cft-v72][data-cf-theme="colorblind"] .verdict-rejected,
+    html[data-cft-v72][data-cf-theme="colorblind"] .verdict-failed,
+    html[data-cft-v72][data-cf-theme="colorblind"] [class*="verdict-wrong"],
+    html[data-cft-v72][data-cf-theme="colorblind"] [class*="verdict-wa"],
+    html[data-cft-v72][data-cf-theme="colorblind"] .error,
+    html[data-cft-v72][data-cf-theme="colorblind"] .field-error,
+    html[data-cft-v72][data-cf-theme="colorblind"] .user-red,
+    html[data-cft-v72][data-cf-theme="colorblind"] .user-legendary,
+    html[data-cft-v72][data-cf-theme="colorblind"] .user-admin {
+      color:#0072B2 !important;
+    }
+    html[data-cft-v72][data-cf-theme="colorblind"] .verdict-accepted,
+    html[data-cft-v72][data-cf-theme="colorblind"] .verdict-ok,
+    html[data-cft-v72][data-cf-theme="colorblind"] .accepted,
+    html[data-cft-v72][data-cf-theme="colorblind"] .passed,
+    html[data-cft-v72][data-cf-theme="colorblind"] .user-green,
+    html[data-cft-v72][data-cf-theme="colorblind"] .verdict-format-accepted {
+      color:#E69F00 !important;
+    }
+    html[data-cft-v72][data-cf-theme="colorblind"] .warning,
+    html[data-cft-v72][data-cf-theme="colorblind"] .notice.warning,
+    html[data-cft-v72][data-cf-theme="colorblind"] .alert,
+    html[data-cft-v72][data-cf-theme="colorblind"] .highlighted,
+    html[data-cft-v72][data-cf-theme="colorblind"] mark {
+      background-color:#882255 !important;
+      color:#e5e5e5 !important;
+      border-color:#882255 !important;
+    }
+    html[data-cft-v72][data-cf-theme="colorblind"] .verdict-runtime,
+    html[data-cft-v72][data-cf-theme="colorblind"] [class*="verdict-runtime"],
+    html[data-cft-v72][data-cf-theme="colorblind"] [class*="verdict-time"],
+    html[data-cft-v72][data-cf-theme="colorblind"] [class*="verdict-memory"],
+    html[data-cft-v72][data-cf-theme="colorblind"] [class*="verdict-challenged"],
+    html[data-cft-v72][data-cf-theme="colorblind"] .user-violet {
+      color:#D55E00 !important;
+    }
+    html[data-cft-v72][data-cf-theme="colorblind"] .second-level-menu-list li.current a,
+    html[data-cft-v72][data-cf-theme="colorblind"] .second-level-menu-list li.selectedLava a,
+    html[data-cft-v72][data-cf-theme="colorblind"] .user-cyan,
+    html[data-cft-v72][data-cf-theme="colorblind"] .user-blue {
+      color:#009E73 !important;
+    }
+    html[data-cft-v72][data-cf-theme="colorblind"] .second-level-menu-list li.backLava {
+      border-bottom:2px solid #009E73 !important;
+    }
 
     html[data-cft-v72] input:not([type="checkbox"]):not([type="radio"]),
     html[data-cft-v72] select,
@@ -321,6 +462,17 @@
     html[data-cft-v72] .monaco-editor-background {
       background:var(--cf-code-bg)!important;color:var(--cf-code-text)!important;
     }
+    html[data-cft-v72][data-cf-theme="blossom"] .ace_editor,
+    html[data-cft-v72][data-cf-theme="blossom"] .ace_scroller,
+    html[data-cft-v72][data-cf-theme="blossom"] .ace_content {
+      background:#ffffff!important;color:#111827!important;
+    }
+    html[data-cft-v72][data-cf-theme="blossom"] .ace_gutter {
+      background:#f3f3f3!important;color:#666666!important;
+    }
+    html[data-cft-v72][data-cf-theme="blossom"] .ace_cursor {
+      color:#111827!important;
+    }
     html[data-cft-v72] .ace_gutter {background:var(--cf-code-gutter)!important;color:var(--cf-subtle)!important;}
     html[data-cft-v72] .ace_cursor {color:var(--cf-accent)!important;}
     html[data-cft-v72] .ace_marker-layer .ace_selection {background:var(--cf-selection)!important;}
@@ -333,7 +485,8 @@
     }
     @media(prefers-reduced-motion:reduce){
       html[data-cft-v72] body{transition:none!important;}
-      ::view-transition-new(root){animation:none!important;}
+      ::view-transition-new(root),
+      .cf-blossom-wave{animation:none!important;display:none!important;}
     }
   `;
 
@@ -349,9 +502,108 @@
   };
   let current = {...DEFAULTS};
   let initialized = false;
+  let lastDarkTheme = 'dark';
+  let cbScanPending = false;
+
+  function parseColorToRgb(str) {
+    if (!str) return null;
+    const s = str.trim().toLowerCase();
+    if (CB_NAME_MAP[s]) return CB_NAME_MAP[s];
+    const hex6 = s.match(/^#([0-9a-f]{6})$/);
+    if (hex6) {
+      const h = hex6[1];
+      return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+    }
+    const hex3 = s.match(/^#([0-9a-f]{3})$/);
+    if (hex3) {
+      const h = hex3[1];
+      return [parseInt(h[0]+h[0],16), parseInt(h[1]+h[1],16), parseInt(h[2]+h[2],16)];
+    }
+    const rgb = s.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+    if (rgb) return [+rgb[1], +rgb[2], +rgb[3]];
+    return null;
+  }
+
+  function matchColorBlind(str) {
+    const rgb = parseColorToRgb(str);
+    if (!rgb) return null;
+    for (const entry of CB_COLOR_MAP) {
+      const dr = rgb[0] - entry.from[0];
+      const dg = rgb[1] - entry.from[1];
+      const db = rgb[2] - entry.from[2];
+      if (Math.sqrt(dr*dr + dg*dg + db*db) <= CB_TOLERANCE) return entry;
+    }
+    return null;
+  }
+
+  function restoreColorBlindStyles() {
+    if (!document.querySelectorAll) return;
+    document.querySelectorAll('[data-cf-cb-color],[data-cf-cb-bg],[data-cf-cb-border]').forEach(el => {
+      if (el.dataset.cfCbColor !== undefined) {
+        if (el.dataset.cfCbColor) el.style.color = el.dataset.cfCbColor;
+        else el.style.removeProperty('color');
+        delete el.dataset.cfCbColor;
+      }
+      if (el.dataset.cfCbBg !== undefined) {
+        if (el.dataset.cfCbBg) el.style.backgroundColor = el.dataset.cfCbBg;
+        else el.style.removeProperty('background-color');
+        delete el.dataset.cfCbBg;
+      }
+      if (el.dataset.cfCbBorder !== undefined) {
+        if (el.dataset.cfCbBorder) el.style.borderColor = el.dataset.cfCbBorder;
+        else el.style.removeProperty('border-color');
+        delete el.dataset.cfCbBorder;
+      }
+    });
+  }
+
+  function applyColorBlindStyles() {
+    if (current.cfTheme !== 'colorblind' || !document.querySelectorAll) return;
+    const candidates = document.querySelectorAll('[style*="color" i],[style*="background" i],[style*="border" i],[color]');
+    candidates.forEach(el => {
+      if (el.closest('.CodeMirror,.ace_editor,.monaco-editor')) return;
+      const inlineColor = el.style?.color || el.getAttribute?.('color');
+      if (inlineColor && el.dataset.cfCbColor === undefined) {
+        const hit = matchColorBlind(inlineColor);
+        if (hit) {
+          el.dataset.cfCbColor = el.style.color || '';
+          el.style.setProperty('color', hit.to, 'important');
+        }
+      }
+      const inlineBg = el.style?.backgroundColor;
+      if (inlineBg && el.dataset.cfCbBg === undefined) {
+        const hit = matchColorBlind(inlineBg);
+        if (hit) {
+          el.dataset.cfCbBg = el.style.backgroundColor || '';
+          el.style.setProperty('background-color', hit.to, 'important');
+          if (hit.isYellow && el.dataset.cfCbColor === undefined) {
+            el.dataset.cfCbColor = el.style.color || '';
+            el.style.setProperty('color', '#e5e5e5', 'important');
+          }
+        }
+      }
+      const inlineBorder = el.style?.borderColor;
+      if (inlineBorder && el.dataset.cfCbBorder === undefined) {
+        const hit = matchColorBlind(inlineBorder);
+        if (hit) {
+          el.dataset.cfCbBorder = el.style.borderColor || '';
+          el.style.setProperty('border-color', hit.to, 'important');
+        }
+      }
+    });
+  }
+
+  function scheduleColorBlindScan() {
+    if (current.cfTheme !== 'colorblind' || cbScanPending) return;
+    cbScanPending = true;
+    requestAnimationFrame(() => {
+      cbScanPending = false;
+      applyColorBlindStyles();
+    });
+  }
 
   function shouldUseDarkLogo(s) {
-    if (s.cfTheme === 'dark') return true;
+    if (s.cfTheme === 'dark' || s.cfTheme === 'colorblind' || s.cfTheme === 'blossom') return true;
     if (s.cfTheme === 'custom') return luminance(s.cfCustomBackground) < 0.5;
     return false;
   }
@@ -386,6 +638,17 @@
   function commitApply(s) {
     const root = document.documentElement;
     if (!root) return;
+
+    if (s.cfTheme === 'default') {
+      restoreColorBlindStyles();
+      delete root.dataset.cftV72;
+      delete root.dataset.cfTheme;
+      const oldStyle = document.getElementById(STYLE_ID);
+      if (oldStyle) oldStyle.remove();
+      updateLogos();
+      return;
+    }
+
     root.dataset.cftV72 = '1';
     root.dataset.cfTheme = s.cfTheme;
     const safeText = contrastRatio(s.cfCustomBackground, s.cfCustomText) >= 4.5
@@ -402,25 +665,59 @@
       (document.head || root).appendChild(style);
     }
     if (style.textContent !== css) style.textContent = css;
+
+    if (s.cfTheme === 'colorblind') {
+      applyColorBlindStyles();
+    } else {
+      restoreColorBlindStyles();
+    }
     updateLogos();
+  }
+
+  function playBlossomWave() {
+    if (!document.body) return;
+    document.querySelectorAll('.cf-blossom-wave').forEach(el => el.remove());
+    const wave = document.createElement('div');
+    wave.className = 'cf-blossom-wave';
+    wave.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(wave);
+    const cleanup = () => wave.remove();
+    wave.addEventListener('animationend', cleanup, {once: true});
+    setTimeout(cleanup, 3200);
   }
 
   function apply(raw, animate = false) {
     const s = {...DEFAULTS, ...(raw || {})};
-    s.cfTheme = ['light','dark','custom'].includes(s.cfTheme) ? s.cfTheme : DEFAULTS.cfTheme;
+    s.cfTheme = VALID_THEMES.includes(s.cfTheme) ? s.cfTheme : DEFAULTS.cfTheme;
     s.cfCustomBackground = validHex(s.cfCustomBackground, DEFAULTS.cfCustomBackground);
     s.cfCustomText = validHex(s.cfCustomText, DEFAULTS.cfCustomText);
     s.cfCustomAccent = validHex(s.cfCustomAccent, DEFAULTS.cfCustomAccent);
+
+    if (s.cfTheme === 'dark' || s.cfTheme === 'light') lastDarkTheme = s.cfTheme;
 
     const themeChanged = initialized && s.cfTheme !== current.cfTheme;
     current = s;
     initialized = true;
 
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (animate && themeChanged && !reduceMotion && typeof document.startViewTransition === 'function') {
+    if (animate && themeChanged && s.cfTheme === 'blossom') {
+      commitApply(s);
+      if (!reduceMotion) playBlossomWave();
+    } else if (animate && themeChanged && !reduceMotion && typeof document.startViewTransition === 'function') {
       document.startViewTransition(() => commitApply(s));
     } else {
       commitApply(s);
+    }
+  }
+
+  async function saveTheme(theme) {
+    if (!VALID_THEMES.includes(theme)) return;
+    try {
+      if (chrome?.storage?.local) {
+        await chrome.storage.local.set({ cfTheme: theme });
+      }
+    } catch (error) {
+      console.error('[CodeForces Themer] Could not save theme shortcut.', error);
     }
   }
 
@@ -435,9 +732,37 @@
     }
   }
 
+  /* Keyboard shortcuts:
+   * Alt + Shift + D : Toggle Dark / Light (modes 1, 2)
+   * Alt + Shift + 1 : Pink Blossom (mode 3)
+   * Alt + Shift + 2 : Color Blind (mode 4)
+   * Alt + Shift + 3 : Custom (mode 5)
+   * Alt + Shift + R : Reset to default Codeforces theme
+   */
+  window.addEventListener('keydown', (e) => {
+    if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName) ||
+        t.closest?.('.CodeMirror,.ace_editor,.monaco-editor'))) {
+      return;
+    }
+    let nextTheme = null;
+    if (e.code === 'KeyD') nextTheme = current.cfTheme === 'dark' ? 'light' : (current.cfTheme === 'light' ? 'dark' : (lastDarkTheme === 'dark' ? 'light' : 'dark'));
+    else if (e.code === 'Digit1') nextTheme = 'blossom';
+    else if (e.code === 'Digit2') nextTheme = 'colorblind';
+    else if (e.code === 'Digit3') nextTheme = 'custom';
+    else if (e.code === 'KeyR') nextTheme = 'default';
+    if (!nextTheme) return;
+    e.preventDefault();
+    saveTheme(nextTheme);
+  }, true);
+
   readSettings(false);
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', updateLogos, {once: true});
+    document.addEventListener('DOMContentLoaded', () => {
+      updateLogos();
+      scheduleColorBlindScan();
+    }, {once: true});
   }
   if (chrome?.storage?.onChanged) {
     chrome.storage.onChanged.addListener((changes, area) => {
@@ -448,15 +773,16 @@
     });
   }
 
-  /* Guard against Codeforces replacing document head/style or injecting the header logo late. */
+  /* Guard against Codeforces replacing document head/style or injecting elements late. */
   const observer = new MutationObserver(() => {
-    if (document.documentElement && !document.getElementById(STYLE_ID)) {
+    if (current.cfTheme !== 'default' && document.documentElement && !document.getElementById(STYLE_ID)) {
       const style = document.createElement('style');
       style.id = STYLE_ID;
       style.textContent = css;
       (document.head || document.documentElement).appendChild(style);
     }
     updateLogos();
+    scheduleColorBlindScan();
   });
   observer.observe(document.documentElement, {childList:true, subtree:true});
 })();

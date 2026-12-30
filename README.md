@@ -1,11 +1,11 @@
 # CodeForces Themer
 
-> **Small gift for CodeForcers.**  
+> **From Developer, To Developer❤️**  
 > A lightweight, zero-tracking Chrome extension bringing scientifically balanced Dark, Light, and Custom themes to Codeforces.
 
 <p align="left">
   <img src="https://img.shields.io/badge/Manifest-V3-2563eb?style=for-the-badge" alt="Manifest V3" height="28">
-  <img src="https://img.shields.io/badge/Version-7.3.0-1a1a1a?style=for-the-badge" alt="Version 7.3.0" height="28">
+  <img src="https://img.shields.io/badge/Version-1.1.0-1a1a1a?style=for-the-badge" alt="Version 1.1.0" height="28">
   <img src="https://img.shields.io/badge/Permissions-Storage%20Only-16a34a?style=for-the-badge" alt="Permissions: Storage Only" height="28">
   <img src="https://img.shields.io/badge/Tracking-Zero-0f766e?style=for-the-badge" alt="Tracking: Zero" height="28">
 </p>
@@ -133,5 +133,5 @@ Only `storage` and access to `codeforces.com` — **no accounts, no ads, no anal
 
 ## Author & License
 
-Made by **Akash Pawar** — *Small gift for CodeForcers.*  
+Made by **Akash Pawar** — *From Developer, To Developer❤️*  
 GitHub: [AkashPawar-09/CodeForces-Themer](https://github.com/AkashPawar-09/CodeForces-Themer) · See [LICENSE](LICENSE).

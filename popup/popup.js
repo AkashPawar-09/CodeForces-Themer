@@ -8,7 +8,9 @@
     cfCustomText: '#e5e5e5',
     cfCustomAccent: '#62b7ff'
   });
-  const THEME_ORDER = ['light', 'dark', 'custom'];
+  const THEME_ORDER = ['light', 'dark', 'blossom', 'colorblind', 'custom'];
+  const VALID_THEMES = [...THEME_ORDER, 'default'];
+
   const shell = document.getElementById('shell');
   const controls = document.getElementById('theme-controls');
   const notCf = document.getElementById('not-cf');
@@ -25,6 +27,7 @@
   let settings = {...DEFAULTS};
   let writeQueue = Promise.resolve();
   let colourTimer = null;
+  let lastDarkTheme = 'dark';
 
   const validHex = value => /^#[0-9a-f]{6}$/i.test(value || '');
   function announce(message, isError=false) {
@@ -60,13 +63,22 @@
     }
   }
   function positionPill(theme) {
-    const idx = Math.max(0, THEME_ORDER.indexOf(theme));
+    const idx = THEME_ORDER.indexOf(theme);
+    if (idx < 0) {
+      activePill.style.opacity = '0';
+      return;
+    }
+    activePill.style.opacity = '1';
     activePill.style.transform = `translateX(calc(${idx * 100}% + ${idx * 6}px))`;
     const glow = theme === 'light'
       ? 'rgba(255,255,255,.72)'
-      : theme === 'custom'
-        ? 'rgba(167,139,250,.85)'
-        : 'rgba(99,186,255,.8)';
+      : theme === 'blossom'
+        ? 'rgba(247,173,253,.9)'
+        : theme === 'colorblind'
+          ? 'rgba(0,158,115,.85)'
+          : theme === 'custom'
+            ? 'rgba(167,139,250,.85)'
+            : 'rgba(99,186,255,.8)';
     activePill.style.borderColor = glow;
     activePill.style.boxShadow = `0 0 14px ${glow.replace(/[\d.]+\)$/, '.28)')}`;
   }
@@ -77,9 +89,10 @@
       void card.offsetWidth;
       card.classList.add('pop');
     }
-    shell.classList.remove('pulse');
+    shell.classList.remove('pulse', 'blossom-pulse');
     void shell.offsetWidth;
     shell.classList.add('pulse');
+    if (theme === 'blossom') shell.classList.add('blossom-pulse');
   }
   function render() {
     cards.forEach(card => card.setAttribute('aria-pressed',String(card.dataset.theme===settings.cfTheme)));
@@ -92,7 +105,8 @@
     try {
       const stored=await chrome.storage.local.get(Object.keys(DEFAULTS));
       settings={...DEFAULTS,...stored};
-      if (!THEME_ORDER.includes(settings.cfTheme)) settings.cfTheme='dark';
+      if (!VALID_THEMES.includes(settings.cfTheme)) settings.cfTheme='dark';
+      if (settings.cfTheme === 'dark' || settings.cfTheme === 'light') lastDarkTheme = settings.cfTheme;
       Object.keys(fields).forEach(key => { if (!validHex(settings[key])) settings[key]=DEFAULTS[key]; });
       render();
       announce('');
@@ -113,7 +127,8 @@
     });
   }
   function chooseTheme(theme) {
-    if (!THEME_ORDER.includes(theme)) return;
+    if (!VALID_THEMES.includes(theme)) return;
+    if (theme === 'dark' || theme === 'light') lastDarkTheme = theme;
     settings.cfTheme=theme;
     render();
     triggerThemeAnimation(theme);
@@ -126,6 +141,19 @@
     clearTimeout(colourTimer);
     colourTimer=setTimeout(()=>persist(),120);
   }));
+  window.addEventListener('keydown', (e) => {
+    if (controls.hidden) return;
+    if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    let next = null;
+    if (e.code === 'KeyD') next = settings.cfTheme === 'dark' ? 'light' : (settings.cfTheme === 'light' ? 'dark' : (lastDarkTheme === 'dark' ? 'light' : 'dark'));
+    else if (e.code === 'Digit1') next = 'blossom';
+    else if (e.code === 'Digit2') next = 'colorblind';
+    else if (e.code === 'Digit3') next = 'custom';
+    else if (e.code === 'KeyR') next = 'default';
+    if (!next) return;
+    e.preventDefault();
+    chooseTheme(next);
+  });
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area!=='local') return;
     let changed=false;
